@@ -1,9 +1,8 @@
-/* Mentor AI versi simulasi: jawaban disusun dari data rute pengguna dan aturan di bawah.
-   Untuk AI sungguhan, cukup ganti isi jawabMentor() dengan panggilan ke server. */
+/* BOT: menjawab dari data rute pengguna dan aturan di bawah. Bukan AI, jadi tidak perlu server atau biaya pemakaian. */
 const tebal = (t) => `<b>${t}</b>`, tombol = (n, h) => `<a class="btn tipis kecil" href="#/${h}">${n}</a>`;
 const daftar = (l) => `<ul class="lain">${l.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 const belum = (id) => { const h = henti().find((x) => x.id === id); return h.tugas.filter((t) => !S.cek[t[0]]).map((t) => t[1]); };
-const TOPIK = ['Mulai dari mana?', 'Beasiswa apa yang buka?', 'Peluang saya bagaimana?', 'Bantu esai saya', 'Latih wawancara', 'Berkas apa yang kurang?', 'Saya minder'];
+const TOPIK = ['Mulai dari mana?', 'Beasiswa apa yang buka?', 'Peluang saya bagaimana?', 'Apa kelemahan saya?', 'Bantu esai saya', 'Latih wawancara', 'Berkas apa yang kurang?', 'Saya minder'];
 function fokus() {
   const T = tenggat(), kurang = belum('berkas');
   if (T.hari < 90 && !S.cek.skor) return `Waktumu ${T.hari} hari, jadi pastikan dulu soal skor bahasa. Kalau belum punya, pesan tes minggu ini atau bidik putaran berikutnya.`;
@@ -15,9 +14,10 @@ function fokus() {
   return S.cek.kirim ? 'Lamaranmu sudah terkirim. Simpan semua berkas dan tetap berlatih wawancara.' : 'Semua sudah siap. Baca ulang sekali lagi, lalu kirim sebelum hari terakhir.';
 }
 const sapa = () => `Halo${S.nama ? ', ' + es(S.nama) : ''}. Tujuanmu ${tebal(BEASISWA[S.bea].n + ' ' + S.jenjang)} di ${NEGARA[S.negara].n}, dan waktunya ${tebal(tenggat().hari + ' hari')} lagi${tenggat().pasti ? '' : ' menurut perkiraan'}.<br><br>${fokus()}<br><br>Mau mulai dari mana?`;
+const polaLemah = () => Object.entries(S.pola).map(([k, [a, n]]) => [k, a, n]).sort((a, b) => b[1] / b[2] - a[1] / a[2]);
 const LANGKAH_ESAI = ['Kita susun pembukanya bersama. Pertama, ceritakan satu kejadian yang membuatmu peduli pada bidang ini. Sebut tempatnya.', 'Bagus, itu bahan utamanya. Lalu, apa yang kamu lakukan waktu itu, dan apa hasilnya? Kalau ada angka, tulis.', 'Terakhir: apa yang belum bisa kamu lakukan tanpa kuliah ini?'];
 const umpan = (t) => { const l = [A.jawab, A.detik]; A.jawab = t; A.detik = 0; const h = nilaiJawab(); [A.jawab, A.detik] = l; return h; };
-function jawabMentor(t) {
+function jawabBot(t) {
   const s = t.toLowerCase(), b = BEASISWA[S.bea], y = syarat(), T = tenggat(), ada = (r) => r.test(s);
   if (ada(/^(batal|berhenti|stop|sudah dulu)\b/) && C.alur) { C.alur = null; return 'Oke, kita berhenti di sini. Mau bahas apa berikutnya?'; }
   if (C.alur === 'esai') {
@@ -32,6 +32,8 @@ function jawabMentor(t) {
     return `${baik === n.length ? 'Jawaban ini sudah kuat.' : baik ? 'Dasarnya sudah ada. Ini catatanku:' : 'Kita perbaiki pelan-pelan. Ini catatanku:'}${daftar(n.map((x) => es(x[1])))}<p>Ketik ${tebal('lagi')} untuk pertanyaan berikutnya.</p>`;
   }
   if (ada(/minder|takut|ragu|cemas|capek|lelah|menyerah|gagal|malas|stres|tidak percaya diri|nggak pede|gak pede/)) return `Wajar merasa begitu. Kita kecilkan saja langkahnya.<br><br>${fokus()}<br><br>Kerjakan 20 menit hari ini, lalu berhenti. Besok kita lihat lagi.`;
+  if (ada(/lemah|sering salah|meleset/)) { const l = polaLemah().filter((x) => x[1]).slice(0, 3); return l.length ? `Dari latihanmu, ini yang paling sering meleset:${daftar(l.map(([k, a, n]) => `${tebal(k)}, ${a} dari ${n} salah. Coba ${SARAN[k]}.`))}${tombol('Buka latihan', 'latihan')}` : `Aku belum punya hasil latihanmu. Kerjakan satu latihan dulu, nanti kuhitung polanya.<br><br>${tombol('Buka latihan', 'latihan')}`; }
+  if (ada(/expert|mentor|konsultasi|bimbingan|bayar|harga|paket/)) return `Expert membaca esaimu, menilai Writing dan Speaking, dan melatih wawancara langsung. Itu paket berbayar, dan harganya belum ditentukan.<br><br>${tombol('Lihat paket', 'paket')}`;
   if (ada(/esai|essay|motivation|motivasi|personal statement|tulisan/)) { C.alur = 'esai'; C.isi = []; return LANGKAH_ESAI[0]; }
   if (ada(/wawancara|interview/) || ada(/^lagi\b/)) { C.alur = 'wawancara'; return `Aku jadi pewawancaranya. Jawab seperti sedang duduk di ruangan itu.<br><br>${tebal(TANYA[C.q][0])}`; }
   if (ada(/berkas|dokumen|rekomendasi|referensi|ijazah|transkrip|paspor|\bcv\b/)) { const k = belum('berkas'); return k.length ? `Untuk ${b.n}, ini yang belum kamu centang:${daftar(k)}<p>Dahulukan surat dari orang lain. Beri mereka waktu dua sampai tiga minggu, dan kirimkan CV-mu bersama permintaannya.</p>${tombol('Buka daftar berkas', 'rute')}` : 'Semua berkas sudah kamu centang. Periksa sekali lagi nama dan tanggal lahirnya sama di semua dokumen.'; }
@@ -43,15 +45,15 @@ function jawabMentor(t) {
   if (ada(/mulai|mana|rencana|minggu ini|langkah|apa dulu|bingung/)) { const l = henti().flatMap((h) => h.tugas).filter((x) => !S.cek[x[0]]).slice(0, 3).map((x) => x[1]); return `${fokus()}${l.length ? `<br><br>Tiga hal berikutnya di rutemu:${daftar(l)}` : ''}<br>${tombol('Buka rute', 'rute')}`; }
   if (ada(/terima kasih|makasih|thanks|thank you/)) return 'Sama-sama. Kabari aku setelah satu tugas selesai.';
   if (ada(/^(halo|hai|hi|assalam|pagi|siang|sore|malam)/)) return sapa();
-  return 'Di versi simulasi ini aku baru bisa membahas rencana, peluang, bahasa, berkas, tenggat, esai, dan wawancara. Pilih salah satu di bawah, atau tulis ulang pertanyaanmu.';
+  return `Pertanyaan itu belum ada di daftar jawabanku. Aku bisa membahas rencana, peluang, bahasa, berkas, tenggat, esai, dan wawancara.<br><br>Untuk hal lain, tanyakan ke expert.<br>${tombol('Lihat paket expert', 'expert')}`;
 }
 const C = { alur: null, isi: [], q: 0, tik: false };
 const pesan = (d, h) => { S.obrol = [...S.obrol, [d, h]].slice(-40); simpan(); };
-const obrolan = () => { if (!S.obrol.length) pesan('m', sapa()); return S.obrol.map(([d, h]) => `<div class="${d === 'm' ? 'dari-m' : 'dari-k'}">${h}</div>`).join('') + (C.tik ? '<div class="dari-m tik" role="status" aria-label="Mentor sedang menulis"><i></i><i></i><i></i></div>' : ''); };
+const obrolan = () => { if (!S.obrol.length) pesan('m', sapa()); return S.obrol.map(([d, h]) => `<div class="${d === 'm' ? 'dari-m' : 'dari-k'}">${h}</div>`).join('') + (C.tik ? '<div class="dari-m tik" role="status" aria-label="BOT sedang menulis"><i></i><i></i><i></i></div>' : ''); };
 const segarObrol = () => { const o = $('#obrol'); if (!o) return; o.innerHTML = obrolan(); o.scrollTop = o.scrollHeight; };
 function kirimPesan(t) {
   t = t.trim().slice(0, 1200); if (!t || C.tik) return; pesan('k', es(t)); C.tik = true; segarObrol();
-  setTimeout(() => { let h; try { h = jawabMentor(t); } catch (e) { h = 'Jawabanku gagal disusun. Coba tulis ulang pertanyaanmu.'; } C.tik = false; pesan('m', h); segarObrol(); }, 800);
+  setTimeout(() => { let h; try { h = jawabBot(t); } catch (e) { h = 'Jawabanku gagal disusun. Coba tulis ulang pertanyaanmu.'; } C.tik = false; pesan('m', h); segarObrol(); }, 800);
 }
-const HAL_MENTOR = () => `<div class="bagan" style="margin-top:0"><section class="kartu ruang-obrol"><div class="kepala-obrol"><span class="foto"><svg viewBox="-28 -22 54 46">${PESAWAT}</svg></span><div><h3>Mentor AI</h3><p class="ket">Tahu rutemu dan ingat obrolan ini</p></div><button class="btn tipis kecil" id="obrolBaru">Mulai lagi</button></div><div id="obrol" role="log" aria-label="Obrolan dengan Mentor AI" tabindex="0">${obrolan()}</div><div class="topik">${TOPIK.map((x) => `<button data-tanya="${x}">${x}</button>`).join('')}</div><form id="formObrol"><textarea id="isiObrol" rows="1" maxlength="1200" aria-label="Tulis pesan" placeholder="Tulis pesan"></textarea><button class="btn">Kirim</button></form></section>
-<div class="tumpuk"><section class="ai">${LABEL}<h3 style="margin-top:14px">Fokusmu sekarang</h3><p style="margin-top:10px">${fokus()}</p></section><section class="kartu"><h3>Yang mentor lihat</h3><ul class="lain"><li>${BEASISWA[S.bea].n} ${S.jenjang}, ${NEGARA[S.negara].n}</li><li>IPK ${koma(S.ipk, 2)}</li><li>${tenggat().hari} hari sampai ${tenggat().pasti ? 'penutupan' : 'perkiraan penutupan'}</li><li>Rute ${persen()}% selesai</li><li>${S.baca == null ? 'Belum ada hasil latihan Reading' : 'Reading ' + S.baca + ' dari 5'}</li></ul><p class="ket" style="margin-top:18px">Di simulasi ini jawabannya disusun dari data rutemu, belum dari AI sungguhan. Obrolan hanya tersimpan di perangkat ini.</p></section></div></div>`;
+const HAL_BOT = () => `<div class="bagan" style="margin-top:0"><section class="kartu ruang-obrol"><div class="kepala-obrol"><span class="foto"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IKON.bot}"/></svg></span><div><h3>BOT</h3><p class="ket">Tahu rutemu dan ingat obrolan ini</p></div><button class="btn tipis kecil" id="obrolBaru">Mulai lagi</button></div><div id="obrol" role="log" aria-label="Obrolan dengan BOT" tabindex="0">${obrolan()}</div><div class="topik">${TOPIK.map((x) => `<button data-tanya="${x}">${x}</button>`).join('')}</div><form id="formObrol"><textarea id="isiObrol" rows="1" maxlength="1200" aria-label="Tulis pesan" placeholder="Tulis pesan"></textarea><button class="btn">Kirim</button></form></section>
+<div class="tumpuk"><section class="ai"><h3>Fokusmu sekarang</h3><p style="margin-top:10px">${fokus()}</p></section><section class="kartu"><h3>Yang BOT lihat</h3><ul class="lain"><li>${BEASISWA[S.bea].n} ${S.jenjang}, ${NEGARA[S.negara].n}</li><li>IPK ${koma(S.ipk, 2)}</li><li>${tenggat().hari} hari sampai ${tenggat().pasti ? 'penutupan' : 'perkiraan penutupan'}</li><li>Rute ${persen()}% selesai</li><li>${S.baca == null ? 'Belum ada hasil latihan Reading' : 'Reading ' + S.baca + ' dari 5'}</li></ul><p class="ket" style="margin-top:18px">BOT menyusun jawaban dari data rutemu dan topik yang sudah disiapkan. BOT bukan AI. Obrolan hanya tersimpan di perangkat ini.</p></section></div></div>`;

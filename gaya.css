@@ -104,3 +104,6 @@ body{padding-bottom:70px}#kaki{margin-bottom:-70px;padding-bottom:110px}.hero{pa
 @media(max-width:720px){.saring .tab{margin:0}.saring label{flex:1;min-width:0}.daftar-info{padding:0 20px}.info{grid-template-columns:1fr;gap:10px}.tgl{display:flex;gap:10px;align-items:baseline}.aksi{display:flex;gap:14px;align-items:center;margin-top:4px}.hero .btn.kuning{margin-bottom:28px}.hero .sub{margin-bottom:18px}}
 .saring{display:grid;grid-template-columns:180px 180px 1fr}.saring .tab{grid-column:1/-1;justify-self:start;margin:0;max-width:100%}#amplop{scroll-margin-top:92px}
 @media(max-width:720px){.saring{grid-template-columns:1fr 1fr}.saring .tab{justify-self:stretch}#amplop{scroll-margin-top:76px}}
+/* dua paket */
+.paket{grid-template-columns:1fr 1.15fr}.foto svg{width:28px}.jadwal li span{display:block}
+@media(max-width:980px){.paket{grid-template-columns:1fr}}
