@@ -1,0 +1,11 @@
+/* Contoh keluaran AI dan mentor untuk simulasi. Tidak ada AI sungguhan yang dipanggil. */
+const TULIS = {
+  soal: 'Some people believe that university education should be free for everyone. To what extent do you agree or disagree?',
+  teks: 'Nowadays, many people think university must be free. I agree with this opinion because education is very important for a country.\n\nFirst, free university help poor students. In my district, three of my classmates stopped studying because they could not pay the fee. If the cost was removed, they will continue and get better jobs.\n\nHowever, government have limited money. Therefore, it should support students who need it most before making it free for everyone.',
+  nilai: [['Menjawab soal', 6.0, 'Sikapmu bergeser di akhir. Tegaskan posisimu sejak paragraf pertama.'], ['Alur dan hubungan ide', 6.5, 'Paragrafnya jelas, tetapi butuh satu kalimat penutup.'], ['Kosakata', 6.0, '"Very important" terlalu umum. Sebut pentingnya untuk apa.'], ['Tata bahasa', 5.5, 'Kesesuaian subjek dan kata kerja paling sering meleset.']],
+  ubah: [['free university help poor students', 'free university helps poor students', 'Subjek tunggal memakai "helps".'], ['If the cost was removed, they will continue', 'If the cost were removed, they would continue', 'Pengandaian: were, lalu would.'], ['government have limited money', 'the government has limited funds', 'Subjek tunggal, dan "funds" lebih tepat.']],
+};
+const LEMAH = [['Subject-verb', 11, 20], ['Klausa', 6, 14], ['Paralel', 4, 12], ['Verba pasif', 2, 11], ['Kata depan', 4, 10]];
+const RENCANA = [['Senin', 'Subjek inti: tandai di 15 kalimat'], ['Selasa', 'Neither, either, the number of'], ['Rabu', 'Although dan despite: 12 soal'], ['Kamis', 'Bentuk sejajar: 10 soal'], ['Jumat', 'Kata depan setelah kata sifat'], ['Sabtu', 'Simulasi 25 menit'], ['Minggu', 'Ulang hanya soal yang salah']];
+const BUKA_BARU = 'Pukul tujuh pagi di Lombok Utara, Rani membuka buku kelas dua, padahal ia sudah kelas tujuh. Ia satu dari 14 murid saya yang belum lancar membaca.';
+const JAWAB = 'Tahun pertama setelah lulus, saya kembali ke Lombok Utara dan membuka jam baca di 6 sekolah. Karena gurunya terbatas, saya melatih dua guru di tiap sekolah lebih dulu. Lalu di tahun kedua hasilnya saya bawa ke dinas pendidikan kabupaten.';
